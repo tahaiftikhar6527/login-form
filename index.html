@@ -57,5 +57,99 @@
     <h2>✅ Registration Successful!</h2>
     <p>Thank you for joining.</p>
 </div>
+<script>
+    // ----- get elements -----
+    const form = document.getElementById('registerForm');
+    const formCard = document.getElementById('regFormCard');
+    const successBox = document.getElementById('successBanner');
+
+    // inputs
+    const firstNameInp = document.getElementById('fName');
+    const lastNameInp = document.getElementById('lName');
+    const emailInp = document.getElementById('emailAddr');
+    const passwordInp = document.getElementById('pwd');
+    const idInp = document.getElementById('studentID');
+
+    // error spans
+    const errors = {
+        fName: document.getElementById('fNameErr'),
+        lName: document.getElementById('lNameErr'),
+        email: document.getElementById('emailErr'),
+        pwd: document.getElementById('pwdErr'),
+        id: document.getElementById('idErr')
+    };
+
+    // ----- validation helpers -----
+    function isValidEmail(str) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
+    }
+
+    function isLongEnough(pw) {
+        return pw.length >= 8;
+    }
+
+    function isValidId(val) {
+        const num = Number(val);
+        return Number.isInteger(num) && num >= 10000 && num <= 99999;
+    }
+
+    // ----- hide all errors -----
+    function hideAllErrors() {
+        for (let key in errors) {
+            errors[key].classList.remove('visible');
+        }
+    }
+
+    // ----- submit handler -----
+    form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+
+        const fVal = firstNameInp.value.trim();
+        const lVal = lastNameInp.value.trim();
+        const eVal = emailInp.value.trim();
+        const pVal = passwordInp.value.trim();
+        const idVal = idInp.value.trim();
+
+        let valid = true;
+        hideAllErrors();
+
+        if (!fVal) { errors.fName.classList.add('visible'); valid = false; }
+        if (!lVal) { errors.lName.classList.add('visible'); valid = false; }
+        if (!isValidEmail(eVal)) { errors.email.classList.add('visible'); valid = false; }
+        if (!isLongEnough(pVal)) { errors.pwd.classList.add('visible'); valid = false; }
+        if (!isValidId(idVal)) { errors.id.classList.add('visible'); valid = false; }
+
+        if (valid) {
+            formCard.style.display = 'none';
+            successBox.style.display = 'block';
+            form.reset(); // clear fields
+        }
+    });
+
+    // ----- real‑time feedback (blur on email, input on id) -----
+    emailInp.addEventListener('blur', () => {
+        if (!isValidEmail(emailInp.value.trim())) {
+            errors.email.classList.add('visible');
+        } else {
+            errors.email.classList.remove('visible');
+        }
+    });
+
+    idInp.addEventListener('input', () => {
+        if (!isValidId(idInp.value.trim())) {
+            errors.id.classList.add('visible');
+        } else {
+            errors.id.classList.remove('visible');
+        }
+    });
+
+    // ----- on page load, reset everything -----
+    window.addEventListener('load', () => {
+        form.reset();
+        formCard.style.display = 'block';
+        successBox.style.display = 'none';
+        hideAllErrors();
+    });
+</script>
 </body>
 </html>
